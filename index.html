@@ -52,6 +52,10 @@
     }
     li button { background: #e11d48; padding: 6px 10px; font-size: 14px; }
     #estado { font-size: 14px; color: #666; }
+    /* Texto de la tarea: se puede tocar para marcarla como completada */
+    li span { flex: 1; cursor: pointer; }
+    li span.completada { text-decoration: line-through; color: #999; }
+    #contador { font-size: 14px; color: #666; margin-bottom: 0; }
   </style>
 </head>
 <body>
@@ -63,6 +67,7 @@
     <button type="submit">Agregar</button>
   </form>
 
+  <p id="contador"></p>
   <ul id="lista"></ul>
 
   <script>
@@ -71,9 +76,21 @@
     const formulario = document.getElementById('formulario');
     const input = document.getElementById('nuevaTarea');
     const lista = document.getElementById('lista');
+    const contador = document.getElementById('contador');
 
-    // Las tareas se guardan en el navegador (localStorage) para no perderlas
+    // Las tareas se guardan en el navegador (localStorage) para no perderlas.
+    // Formato nuevo: cada tarea es un objeto { texto: '...', completada: false }
     let tareas = JSON.parse(localStorage.getItem('tareas') || '[]');
+
+    // Conversión del formato viejo (lista de textos) al formato nuevo.
+    // Si una tarea es solo un texto, se convierte en objeto sin completar.
+    // Las que ya están en el formato nuevo se dejan como están.
+    tareas = tareas.map((tarea) => {
+      if (typeof tarea === 'string') {
+        return { texto: tarea, completada: false };
+      }
+      return tarea;
+    });
 
     function guardar() {
       localStorage.setItem('tareas', JSON.stringify(tareas));
@@ -81,9 +98,20 @@
 
     function mostrar() {
       lista.innerHTML = '';
-      tareas.forEach((texto, i) => {
+      tareas.forEach((tarea, i) => {
         const li = document.createElement('li');
-        li.textContent = texto;
+
+        // Texto de la tarea: al tocarlo se marca o desmarca como completada
+        const texto = document.createElement('span');
+        texto.textContent = tarea.texto;
+        if (tarea.completada) texto.classList.add('completada');
+        texto.onclick = () => {
+          tarea.completada = !tarea.completada;
+          guardar();
+          mostrar();
+        };
+        li.appendChild(texto);
+
         const borrar = document.createElement('button');
         borrar.textContent = 'Borrar';
         borrar.onclick = () => {
@@ -94,16 +122,21 @@
         li.appendChild(borrar);
         lista.appendChild(li);
       });
+
+      // Contador: cuántas tareas están completadas del total
+      const completadas = tareas.filter((t) => t.completada).length;
+      contador.textContent = `${completadas} de ${tareas.length} completadas`;
     }
 
     formulario.addEventListener('submit', (e) => {
       e.preventDefault();
-      tareas.push(input.value.trim());
+      tareas.push({ texto: input.value.trim(), completada: false });
       input.value = '';
       guardar();
       mostrar();
     });
 
+    guardar(); // guarda de una vez las tareas ya convertidas al formato nuevo
     mostrar();
 
     // Muestra si hay o no conexión a internet

@@ -5,7 +5,7 @@
 
 // Nombre de la caché. Cada vez que cambies tu app, sube el número (v2, v3...)
 // para que el navegador descargue la versión nueva.
-const CACHE_NAME = 'mis-tareas-v1';
+const CACHE_NAME = 'mis-tareas-v2';
 
 // Archivos que se guardan para que la app funcione sin internet
 const ARCHIVOS = [
