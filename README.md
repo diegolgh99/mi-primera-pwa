@@ -5,6 +5,8 @@
 Con ella puedes:
 
 - Escribir una tarea y agregarla a la lista.
+- Marcar una tarea como **completada** tocando su texto (queda tachada y en gris); si la tocas otra vez, se desmarca.
+- Ver cuántas tareas llevas completadas con el contador de arriba (por ejemplo, *"2 de 5 completadas"*).
 - Borrar las tareas que ya no necesites.
 - Ver si estás **en línea** o **sin conexión** (en ese caso, la app sigue funcionando desde la caché).
 
@@ -16,7 +18,7 @@ Puedes usarla aquí: **https://diegolgh99.github.io/mi-primera-pwa/**
 
 | Archivo / carpeta | Para qué sirve |
 |---|---|
-| `index.html` | Es la app completa: contiene la estructura de la página (HTML), los estilos (CSS) y la lógica (JavaScript) para agregar, mostrar y borrar tareas. También enlaza el `manifest.json`, muestra el estado de conexión y **registra el service worker**. |
+| `index.html` | Es la app completa: contiene la estructura de la página (HTML), los estilos (CSS) y la lógica (JavaScript) para agregar, mostrar, completar y borrar tareas, y para el contador de completadas. También enlaza el `manifest.json`, muestra el estado de conexión y **registra el service worker**. |
 | `manifest.json` | La "ficha de identidad" de la app. Le dice al navegador su nombre (*Mis Tareas*), nombre corto (*Tareas*), colores, íconos y que se abra en modo `standalone` (en su propia ventana, sin la barra del navegador). Gracias a este archivo la app se puede **instalar**. |
 | `sw.js` | El **service worker**: un script que corre en segundo plano. Al instalarse guarda en la caché los archivos de la app; al activarse borra cachés viejas; y cada vez que la app pide un archivo, lo entrega primero desde la caché (estrategia *"primero la caché"*). Por eso la app **funciona sin internet**. |
 | `icons/` | Carpeta con los íconos de la app: `icon-192.png` (192×192 px) e `icon-512.png` (512×512 px). Se usan en la pantalla de inicio, el escritorio y la pantalla de carga. |
@@ -25,7 +27,18 @@ Puedes usarla aquí: **https://diegolgh99.github.io/mi-primera-pwa/**
 
 ## 💾 Dónde se guardan las tareas
 
-Las tareas se guardan en el **`localStorage`** del navegador, bajo la clave `tareas`, como una lista en formato JSON. Esto significa que **no hay servidor ni base de datos**: todo queda guardado solo en tu dispositivo.
+Las tareas se guardan en el **`localStorage`** del navegador, bajo la clave `tareas`, como una lista en formato JSON. Cada tarea es un objeto con su texto y si está completada:
+
+```json
+[
+  { "texto": "Comprar pan", "completada": false },
+  { "texto": "Estudiar", "completada": true }
+]
+```
+
+Las versiones anteriores de la app guardaban solo los textos (`["Comprar pan", "Estudiar"]`). Si la app encuentra tareas en ese formato viejo, las convierte solas al formato nuevo (sin completar) y no se pierde ninguna.
+
+Esto significa que **no hay servidor ni base de datos**: todo queda guardado solo en tu dispositivo.
 
 ### Limitaciones de `localStorage`
 
